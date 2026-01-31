@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { AppConfigModule } from './infrastructure/config';
 import { UserModule, HealthModule } from './modules';
 
 /**
@@ -6,6 +7,6 @@ import { UserModule, HealthModule } from './modules';
  * Imports all feature modules.
  */
 @Module({
-    imports: [UserModule, HealthModule],
+    imports: [AppConfigModule, UserModule, HealthModule],
 })
 export class AppModule { }

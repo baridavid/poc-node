@@ -35,7 +35,8 @@ RUN addgroup -g 1001 -S nodejs && \
 # Set working directory
 WORKDIR /app
 
-# Set environment variables
+# Set environment variables with defaults
+# These can be overridden at runtime
 ENV NODE_ENV=production
 ENV PORT=3000
 
@@ -47,6 +48,9 @@ COPY --from=build /app/node_modules ./node_modules
 
 # Copy compiled JavaScript from build stage
 COPY --from=build /app/dist ./dist
+
+# Copy environment files (they will be selected based on NODE_ENV)
+COPY .env.* ./
 
 # Change ownership to non-root user
 RUN chown -R nodejs:nodejs /app

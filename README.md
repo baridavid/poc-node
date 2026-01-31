@@ -59,7 +59,8 @@ src/
 │   └── services/             # Business logic services
 │
 ├── infrastructure/           # Infrastructure Layer
-│   └── repositories/         # Repository implementations
+│   ├── config/              # Configuration module
+│   └── repositories/        # Repository implementations
 │
 ├── presentation/             # Presentation Layer (HTTP)
 │   ├── controllers/          # NestJS controllers
@@ -67,18 +68,111 @@ src/
 │
 ├── modules/                  # NestJS feature modules
 ├── app.module.ts             # Root application module
-└── main.ts                   # Application entry point
+├── main.ts                   # Application entry point
+└── generate-openapi.ts       # OpenAPI generation script
 
 test/
 ├── unit/                     # Unit Tests (Domain & Application layers)
-│   ├── domain/
-│   │   ├── entities/        # Entity tests
-│   │   └── value-objects/   # Value Object tests
-│   └── application/
-│       └── services/        # Service/Use Case tests
-│
 └── e2e/                      # E2E Tests (Presentation & Infrastructure)
-    └── app.e2e-spec.ts      # HTTP endpoint tests
+
+# Environment files
+.env.dev                      # Development environment
+.env.pre                      # Pre-production environment
+.env.stg                      # Staging environment
+.env.prod                     # Production environment
+.env.example                  # Example template
+```
+
+## ⚙️ Environment Configuration
+
+The application supports multiple environments with automatic configuration loading.
+
+### Environment Files
+
+| File | Environment | Usage |
+|------|-------------|-------|
+| `.env.dev` | Development | Local development with debug logging |
+| `.env.pre` | Pre-production | Pre-release testing |
+| `.env.stg` | Staging | Final testing before production |
+| `.env.prod` | Production | Live environment (Swagger disabled) |
+| `.env.example` | Template | Template for creating new environments |
+
+### Configuration Variables
+
+| Variable | Description | Default |
+|----------|-------------|---------|
+| `NODE_ENV` | Environment name | `development` |
+| `PORT` | Server port | `3000` |
+| `API_PREFIX` | API route prefix | `api` |
+| `API_VERSION` | API version | `v1` |
+| `SWAGGER_ENABLED` | Enable Swagger UI | `true` (disabled in prod) |
+| `SWAGGER_TITLE` | API documentation title | `POC Node ECS API` |
+| `SWAGGER_DESCRIPTION` | API documentation description | - |
+| `SWAGGER_VERSION` | API version for docs | `1.0.0` |
+| `SWAGGER_PATH` | Swagger UI route | `api/docs` |
+| `LOG_LEVEL` | Logging level | `info` |
+| `CORS_ENABLED` | Enable CORS | `true` |
+| `CORS_ORIGINS` | Allowed origins (comma-separated) | `http://localhost:3000` |
+
+### Environment Selection
+
+The application automatically loads the correct `.env` file based on `NODE_ENV`:
+
+```bash
+# Development (loads .env.dev)
+npm run start:dev
+
+# Pre-production (loads .env.pre)
+npm run start:pre
+
+# Staging (loads .env.stg)
+npm run start:stg
+
+# Production (loads .env.prod)
+npm run start:prod
+```
+
+### Docker Environment
+
+Pass the environment when running Docker:
+
+```bash
+# Development
+docker run -p 3000:3000 -e NODE_ENV=development poc-node-ecs
+
+# Production
+docker run -p 3000:3000 -e NODE_ENV=production poc-node-ecs
+
+# Or use Docker Compose with environment-specific files
+```
+
+## 📖 API Documentation (Swagger/OpenAPI)
+
+This project includes comprehensive API documentation using Swagger/OpenAPI.
+
+### Swagger UI
+
+When the application is running (and `SWAGGER_ENABLED=true`), access the interactive API documentation at:
+
+```
+http://localhost:3000/api/docs
+```
+
+> **Note**: Swagger is disabled in production by default for security.
+
+### OpenAPI JSON
+
+The OpenAPI specification is available at:
+
+- **Runtime**: `http://localhost:3000/api/docs-json`
+- **Static file**: `openapi.json` (generated at startup)
+
+### Generate OpenAPI JSON
+
+To generate the OpenAPI specification without starting the server:
+
+```bash
+npm run openapi:generate
 ```
 
 ## 🧪 Testing Strategy (Clean Architecture)
@@ -94,12 +188,6 @@ Unit tests focus on the **core business logic** in the Domain and Application la
 | **Domain** | Entities, Value Objects, Business Rules | `test/unit/domain/` |
 | **Application** | Services, Use Cases | `test/unit/application/` |
 
-These tests:
-- Use **mocks** for repository interfaces
-- Test business logic in **isolation**
-- Are **fast** and have no external dependencies
-- Verify **domain invariants** and **business rules**
-
 ### E2E Tests (`test/e2e/`)
 
 E2E tests verify the **outer layers** work correctly together:
@@ -108,11 +196,6 @@ E2E tests verify the **outer layers** work correctly together:
 |-------|---------------|----------|
 | **Presentation** | Controllers, HTTP responses, Validation | `test/e2e/` |
 | **Infrastructure** | Repository implementations | `test/e2e/` |
-
-These tests:
-- Test the **full HTTP request/response cycle**
-- Verify **validation** and **error handling**
-- Use **real implementations** (or test doubles)
 
 ## 🚀 Getting Started
 
@@ -127,6 +210,9 @@ These tests:
 ```bash
 # Install dependencies
 npm install
+
+# Copy example environment
+cp .env.example .env.dev
 ```
 
 ### Development
@@ -184,8 +270,14 @@ The project includes a multi-stage Dockerfile optimized for production:
 # Build the Docker image
 docker build -t poc-node-ecs .
 
-# Run the container
-docker run -p 3000:3000 poc-node-ecs
+# Run for development
+docker run -p 3000:3000 -e NODE_ENV=development poc-node-ecs
+
+# Run for staging
+docker run -p 3000:3000 -e NODE_ENV=staging poc-node-ecs
+
+# Run for production
+docker run -p 3000:3000 -e NODE_ENV=production poc-node-ecs
 ```
 
 ### Docker Image Features
@@ -195,6 +287,7 @@ docker run -p 3000:3000 poc-node-ecs
 - **Non-root user**: Enhanced security
 - **Health checks**: Built-in container health monitoring
 - **Production optimized**: Only production dependencies included
+- **Environment files**: All `.env.*` files included for runtime selection
 
 ## 📡 API Endpoints
 
@@ -214,6 +307,13 @@ docker run -p 3000:3000 poc-node-ecs
 | GET    | `/api/users/:id`  | Get user by ID   |
 | PUT    | `/api/users/:id`  | Update a user    |
 | DELETE | `/api/users/:id`  | Delete a user    |
+
+### Documentation
+
+| Method | Endpoint          | Description              |
+|--------|-------------------|--------------------------|
+| GET    | `/api/docs`       | Swagger UI               |
+| GET    | `/api/docs-json`  | OpenAPI JSON             |
 
 ### Example Requests
 
@@ -238,21 +338,14 @@ curl -X PUT http://localhost:3000/api/users/{id} \
 curl -X DELETE http://localhost:3000/api/users/{id}
 ```
 
-## 🔧 Configuration
-
-Environment variables:
-
-| Variable    | Description              | Default       |
-|-------------|--------------------------|---------------|
-| `NODE_ENV`  | Environment mode         | `development` |
-| `PORT`      | Server port              | `3000`        |
-
 ## 📦 Dependencies
 
 ### Production
 - **@nestjs/core**: NestJS core framework
 - **@nestjs/common**: Common NestJS utilities
+- **@nestjs/config**: Configuration management
 - **@nestjs/platform-express**: Express adapter for NestJS
+- **@nestjs/swagger**: OpenAPI/Swagger documentation
 - **class-validator**: Decorator-based validation
 - **class-transformer**: Object transformation
 - **uuid**: UUID generation
