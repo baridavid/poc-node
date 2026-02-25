@@ -376,6 +376,7 @@ Key architectural decisions are documented in [`docs/adr/`](./docs/adr/):
 | [002](./docs/adr/002-nestjs-for-ecs-not-lambda.md) | NestJS for ECS, Not Lambda | Accepted |
 | [003](./docs/adr/003-unit-tests-on-domain-and-application-layers.md) | Unit Tests on Domain and Application Layers | Accepted |
 | [004](./docs/adr/004-environment-configuration-strategy.md) | Environment Configuration Strategy | Accepted |
+| [005](./docs/adr/005-typeorm-for-ecs-not-lambda.md) | TypeORM for ECS, Lightweight Alternatives for Lambda | Accepted |
 
 ## 📝 License
 

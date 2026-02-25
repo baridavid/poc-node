@@ -14,6 +14,7 @@ An Architecture Decision Record captures an important architectural decision mad
 | [002](./002-nestjs-for-ecs-not-lambda.md) | NestJS for ECS, Not Lambda | Accepted | 2026-02-24 |
 | [003](./003-unit-tests-on-domain-and-application-layers.md) | Unit Tests on Domain and Application Layers Only | Accepted | 2026-01-31 |
 | [004](./004-environment-configuration-strategy.md) | Environment Configuration Strategy | Accepted | 2026-01-31 |
+| [005](./005-typeorm-for-ecs-not-lambda.md) | TypeORM for ECS, Lightweight Alternatives for Lambda | Accepted | 2026-02-24 |
 
 ## ADR Statuses
 
