@@ -366,6 +366,17 @@ curl -X DELETE http://localhost:3000/api/users/{id}
 4. **Independence of Database**: Business rules are not bound to any specific database
 5. **Dependency Injection**: NestJS DI container manages all dependencies
 
+## 📐 Architecture Decision Records (ADR)
+
+Key architectural decisions are documented in [`docs/adr/`](./docs/adr/):
+
+| # | Decision | Status |
+|---|----------|--------|
+| [001](./docs/adr/001-clean-architecture-over-cqrs.md) | Clean Architecture with Services over CQRS | Accepted |
+| [002](./docs/adr/002-nestjs-for-ecs-not-lambda.md) | NestJS for ECS, Not Lambda | Accepted |
+| [003](./docs/adr/003-unit-tests-on-domain-and-application-layers.md) | Unit Tests on Domain and Application Layers | Accepted |
+| [004](./docs/adr/004-environment-configuration-strategy.md) | Environment Configuration Strategy | Accepted |
+
 ## 📝 License
 
 MIT
